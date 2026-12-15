@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #1d2a57;
+  --color-navy-dark: #131c3d;
+  --color-navy-light: #2c3a70;
+  --color-gold: #e0b84c;
+  --color-gold-soft: #f3dfa4;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-stone-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  mark {
+    @apply rounded-sm bg-gold/60 px-0.5 text-inherit dark:bg-gold/40;
+  }
+}
+
+@layer components {
+  .ipa {
+    @apply font-sans text-sm text-slate-600 dark:text-slate-300;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-navy-dark shadow-sm transition hover:bg-gold-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-gold hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-gold dark:hover:text-gold-soft;
+  }
+
+  .link {
+    @apply font-medium text-navy underline decoration-gold decoration-2 underline-offset-2 transition hover:text-navy-light dark:text-gold-soft dark:hover:text-gold;
+  }
+}

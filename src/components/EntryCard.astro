@@ -1,0 +1,166 @@
+---
+import type { Entry } from "../lib/types.ts";
+
+interface Props {
+  entry: Entry;
+}
+
+const { entry } = Astro.props;
+
+const ipaMap = new Map<string, { accent: string | null; ipa: string }>();
+for (const p of entry.pronunciations) {
+  if (!p.ipa) continue;
+  const key = `${p.accent ?? ""}|${p.ipa}`;
+  if (!ipaMap.has(key)) ipaMap.set(key, { accent: p.accent, ipa: p.ipa });
+}
+const ipaList = [...ipaMap.values()].slice(0, 8);
+
+const audioMap = new Map<string, { accent: string | null; url: string }>();
+for (const p of entry.pronunciations) {
+  if (!p.audioUrl) continue;
+  const key = `${p.accent ?? ""}|${p.audioUrl}`;
+  if (!audioMap.has(key)) audioMap.set(key, { accent: p.accent, url: p.audioUrl });
+}
+const audioList = [...audioMap.values()].slice(0, 4);
+---
+
+<article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 sm:p-7">
+  <header>
+    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+      <h2 class="font-serif text-3xl font-bold tracking-tight text-navy dark:text-gold-soft sm:text-4xl">
+        {entry.lemma}
+      </h2>
+      <span class="rounded-full border border-gold/60 bg-gold/15 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-navy dark:text-gold-soft">
+        {entry.pos}
+      </span>
+    </div>
+
+    {
+      entry.matchedForm && (
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          Form of{" "}
+          <a class="link" href={`/?q=${encodeURIComponent(entry.lemma)}`}>
+            {entry.lemma}
+          </a>{" "}
+          — “{entry.matchedForm}”
+        </p>
+      )
+    }
+
+    {
+      (ipaList.length > 0 || audioList.length > 0) && (
+        <div class="mt-3.5 flex flex-wrap items-center gap-2">
+          {ipaList.map(({ accent, ipa }) => (
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 dark:bg-slate-800">
+              {accent && (
+                <span class="text-[11px] font-bold uppercase tracking-wide text-navy/70 dark:text-gold-soft/80">
+                  {accent}
+                </span>
+              )}
+              <span class="ipa">{ipa}</span>
+            </span>
+          ))}
+          {audioList.map(({ accent, url }) => (
+            <button
+              type="button"
+              class="btn-secondary !rounded-full !px-2.5 !py-1 text-xs"
+              data-audio={url}
+              title={`Play ${accent ? accent + " " : ""}pronunciation`}
+              aria-label={`Play ${accent ? accent + " " : ""}pronunciation of ${entry.lemma}`}
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              {accent ?? "Audio"}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      entry.translations.length > 0 && (
+        <div class="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-navy/70 dark:text-gold-soft/80">
+            Spanish
+          </span>
+          <span class="ml-2 font-medium text-navy dark:text-gold-soft">
+            {entry.translations.join(", ")}
+          </span>
+        </div>
+      )
+    }
+
+    {
+      entry.snippetHtml && (
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300" set:html={entry.snippetHtml} />
+      )
+    }
+  </header>
+
+  <ol class="mt-5 space-y-4">
+    {
+      entry.senses.map((sense) => (
+        <li class="flex gap-3">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy/5 text-xs font-bold text-navy dark:bg-gold/15 dark:text-gold-soft">
+            {sense.no}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="leading-relaxed text-slate-800 dark:text-slate-100">{sense.gloss}</p>
+            {sense.tags.length > 0 && (
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                {sense.tags.map((t) => (
+                  <span class="pill">{t}</span>
+                ))}
+              </div>
+            )}
+            {sense.translations.length > 0 && (
+              <p class="mt-1.5 text-sm text-slate-700 dark:text-slate-200">
+                <span class="font-semibold text-navy/70 dark:text-gold-soft/80">Spanish:</span>{" "}
+                {sense.translations.join(", ")}
+              </p>
+            )}
+            {sense.examples.length > 0 && (
+              <ul class="mt-2 space-y-1.5 border-l-2 border-gold/60 pl-3">
+                {sense.examples.map((text) => (
+                  <li class="text-sm italic leading-relaxed text-slate-600 dark:text-slate-400">
+                    “{text}”
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    entry.forms.length > 0 && (
+      <details class="group mt-6 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/40">
+        <summary class="cursor-pointer list-none text-sm font-semibold text-slate-700 marker:hidden dark:text-slate-200">
+          <span class="mr-1.5 inline-block transition group-open:rotate-90">▸</span>
+          Forms ({entry.forms.length})
+        </summary>
+        <ul class="mt-3 flex flex-wrap gap-1.5">
+          {entry.forms.map((f) => (
+            <li class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+              <span class="font-medium text-slate-800 dark:text-slate-100">{f.form}</span>
+              {f.tags.length > 0 && (
+                <span class="text-slate-400 dark:text-slate-500">{f.tags.join(", ")}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+
+  <p class="mt-6 text-xs text-slate-500 dark:text-slate-400">
+    Source:{" "}
+    <a class="link" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">
+      View on Wiktionary ↗
+    </a>
+  </p>
+</article>

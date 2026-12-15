@@ -1,0 +1,29 @@
+{
+  "name": "listraductor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline English dictionary web app (Wiktionary data) with Spanish translations, built with Astro + Tailwind + node:sqlite.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs",
+    "preview": "astro preview",
+    "download": "node scripts/download.ts",
+    "build:db": "node scripts/build-db.ts",
+    "db:sample": "node scripts/build-db.ts --sample 1500 --input data/raw/sample.jsonl --output data/sample.db",
+    "test": "node --test tests/normalize.test.ts tests/search.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

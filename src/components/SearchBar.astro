@@ -1,0 +1,63 @@
+---
+interface Props {
+  query?: string;
+  mode?: "auto" | "fulltext";
+}
+
+const { query = "", mode = "auto" } = Astro.props;
+---
+
+<form id="search-form" action="/" method="get" role="search" class="relative w-full" autocomplete="off">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div class="relative min-w-0 flex-1">
+      <svg
+        class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        id="search-input"
+        name="q"
+        type="search"
+        value={query}
+        placeholder="Search an English word…"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        aria-label="Search an English word"
+        aria-autocomplete="list"
+        aria-controls="suggestions"
+        aria-expanded="false"
+        class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-11 pr-4 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-gold focus:ring-2 focus:ring-gold/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+      />
+      <ul
+        id="suggestions"
+        role="listbox"
+        aria-label="Suggestions"
+        class="absolute left-0 right-0 top-full z-30 mt-1.5 hidden max-h-80 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+      ></ul>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="btn-primary flex-1 sm:flex-none">Search</button>
+      <button
+        type="submit"
+        name="mode"
+        value="fulltext"
+        class:list={["btn-secondary flex-1 sm:flex-none", { "ring-2 ring-gold": mode === "fulltext" }]}
+        title="Search for the text inside definitions"
+      >
+        In definitions
+      </button>
+    </div>
+  </div>
+</form>

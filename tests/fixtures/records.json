@@ -1,0 +1,141 @@
+[
+  {
+    "word": "run",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "verb",
+    "forms": [
+      { "form": "running", "tags": ["participle", "present"] },
+      { "form": "runs", "tags": ["present", "singular", "third-person"] },
+      { "form": "ran", "tags": ["past"] },
+      { "form": "run", "tags": ["past", "participle"] }
+    ],
+    "sounds": [
+      { "ipa": "/ɹʌn/", "tags": ["UK"] },
+      { "ipa": "/ɹʌn/", "tags": ["US"] },
+      { "audio": "En-us-run.ogg", "mp3_url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a0/En-us-run.ogg/En-us-run.ogg.mp3", "tags": ["US"] }
+    ],
+    "translations": [
+      { "lang": "Spanish", "code": "es", "lang_code": "es", "word": "correr", "sense": "To move swiftly on foot." },
+      { "lang": "Spanish", "code": "es", "lang_code": "es", "word": "ejecutar", "sense": "To execute a program." },
+      { "lang": "French", "code": "fr", "lang_code": "fr", "word": "courir" }
+    ],
+    "senses": [
+      {
+        "glosses": ["To move swiftly on foot."],
+        "examples": [{ "text": "I had to run to catch the bus." }]
+      },
+      {
+        "glosses": ["To execute a program."],
+        "tags": ["computing"],
+        "examples": [
+          { "text": "Run the installer and follow the instructions." },
+          { "text": "The program runs on any computer." }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "run",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "noun",
+    "forms": [{ "form": "runs", "tags": ["plural"] }],
+    "sounds": [{ "ipa": "/ɹʌn/", "tags": ["UK"] }],
+    "translations": [
+      { "lang": "Spanish", "code": "es", "word": "carrera", "sense": "Act of running." }
+    ],
+    "senses": [
+      {
+        "glosses": ["Act of running."],
+        "examples": [{ "text": "He went for a run in the park." }]
+      }
+    ]
+  },
+  {
+    "word": "receive",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "verb",
+    "forms": [{ "form": "receives" }, { "form": "receiving" }, { "form": "received" }],
+    "sounds": [{ "ipa": "/ɹɪˈsiːv/", "tags": ["UK"] }],
+    "translations": [
+      { "lang": "Spanish", "code": "es", "word": "recibir" },
+      { "lang": "Spanish", "code": "es", "word": "obtener" }
+    ],
+    "senses": [
+      {
+        "glosses": ["To take, as something that is offered, given, committed, sent, paid, etc."],
+        "examples": [{ "text": "She received a present on her birthday." }]
+      }
+    ]
+  },
+  {
+    "word": "lead",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "verb",
+    "forms": [{ "form": "leading" }, { "form": "leads" }, { "form": "led" }],
+    "sounds": [{ "ipa": "/liːd/", "tags": ["UK"] }],
+    "translations": [{ "lang": "Spanish", "code": "es", "word": "liderar" }],
+    "senses": [{ "glosses": ["To guide or conduct with the hand or by means of some physical contact."] }]
+  },
+  {
+    "word": "lead",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "noun",
+    "forms": [],
+    "sounds": [
+      { "ipa": "/lɛd/", "tags": ["UK"] },
+      { "ipa": "/lɛd/", "tags": ["US"] }
+    ],
+    "translations": [{ "lang": "Spanish", "code": "es", "word": "plomo" }],
+    "senses": [{ "glosses": ["A heavy, pliable, inelastic metal element."] }]
+  },
+  {
+    "word": "dictionary",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "noun",
+    "forms": [{ "form": "dictionaries", "tags": ["plural"] }],
+    "sounds": [
+      { "ipa": "/ˈdɪk.ʃə.nə.ɹi/", "tags": ["Received-Pronunciation"] },
+      { "ipa": "/ˈdɪk.ʃəˌnɛ.ɹi/", "tags": ["General-American"] }
+    ],
+    "translations": [{ "lang": "Spanish", "code": "es", "word": "diccionario" }],
+    "senses": [
+      {
+        "glosses": ["A reference work listing words and their meanings."],
+        "examples": [{ "text": "Look it up in the dictionary." }]
+      }
+    ]
+  },
+  {
+    "word": "set",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "verb",
+    "forms": [{ "form": "setting" }, { "form": "sets" }],
+    "sounds": [],
+    "translations": [{ "lang": "Spanish", "code": "es", "word": "poner" }],
+    "senses": [
+      { "glosses": ["To put something in a particular place."] },
+      { "glosses": ["To arrange or fix something."] }
+    ]
+  },
+  {
+    "word": "casa",
+    "lang": "Spanish",
+    "lang_code": "es",
+    "pos": "noun",
+    "senses": [{ "glosses": ["house"] }]
+  },
+  {
+    "word": "empty-entry",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "noun",
+    "senses": []
+  }
+]

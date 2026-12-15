@@ -1,0 +1,60 @@
+---
+import type { SearchResult } from "../lib/types.ts";
+import EntryCard from "./EntryCard.astro";
+
+interface Props {
+  result: SearchResult;
+}
+
+const { result } = Astro.props;
+const { entries, strategy } = result;
+---
+
+<div class="space-y-4">
+  {
+    strategy === "form" && result.formOf && (
+      <p class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300">
+        <span class="font-semibold text-navy dark:text-gold-soft">“{result.query.trim()}”</span> is a
+        form of <span class="font-semibold text-navy dark:text-gold-soft">“{result.formOf}”</span>.
+      </p>
+    )
+  }
+
+  {
+    strategy === "fulltext" && (
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        {entries.length}
+        {result.truncated ? "+" : ""} {entries.length === 1 ? "entry" : "entries"} mentioning{" "}
+        <span class="font-semibold text-navy dark:text-gold-soft">“{result.query.trim()}”</span> in
+        the definitions
+      </p>
+    )
+  }
+
+  {
+    entries.length === 1 ? (
+      <EntryCard entry={entries[0]!} />
+    ) : (
+      <div data-tabs>
+        <div class="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Part of speech">
+          {entries.map((e, i) => (
+            <button
+              type="button"
+              role="tab"
+              data-tab-target={`panel-${e.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-gold aria-selected:border-navy aria-selected:bg-navy aria-selected:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:aria-selected:border-gold dark:aria-selected:bg-gold dark:aria-selected:text-navy-dark"
+            >
+              {e.pos}
+            </button>
+          ))}
+        </div>
+        {entries.map((e, i) => (
+          <div data-tab-panel id={`panel-${e.id}`} class={i === 0 ? "" : "hidden"}>
+            <EntryCard entry={e} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</div>
