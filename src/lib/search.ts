@@ -311,39 +311,43 @@ export function fuzzyLemmas(db: DatabaseSync, norm: string, limit = 5, budgetMs 
   return out;
 }
 
+// Candidate pool for randomEntry, cached per open connection (a reopened DB is a new object).
+const randomPools = new WeakMap<DatabaseSync, number[]>();
+
+function randomCandidateIds(db: DatabaseSync): number[] {
+  const cached = randomPools.get(db);
+  if (cached) return cached;
+  const rows = db
+    .prepare(
+      `SELECT e.id AS id FROM entries e
+       WHERE e.pos IN ('noun','verb','adjective','adverb') AND length(e.lemma_norm) BETWEEN 3 AND 14
+         AND e.id IN (SELECT t.entry_id FROM translations t)
+       ORDER BY e.id`,
+    )
+    .all() as any[];
+  const ids = rows.map((r) => Number(r.id));
+  randomPools.set(db, ids);
+  return ids;
+}
+
 /** Pick a random entry that has at least one Spanish translation (falls back to any entry). */
 export function randomEntry(db: DatabaseSync): Entry | null {
   const maxRow = db.prepare("SELECT MAX(id) AS maxId FROM entries").get() as any;
   const maxId = Number(maxRow?.maxId ?? 0);
   if (!maxId) return null;
+
+  // Uniform pick from the cached pool of translated entries in common parts of speech.
+  const pool = randomCandidateIds(db);
+  if (pool.length > 0) {
+    const id = pool[Math.floor(Math.random() * pool.length)]!;
+    return loadEntries(db, [id])[0] ?? null;
+  }
+
+  // Fallback for dictionaries without any translated common entry: any entry from a random point.
   const start = 1 + Math.floor(Math.random() * maxId);
-
-  const commonPos = "e.pos IN ('noun','verb','adjective','adverb') AND length(e.lemma_norm) BETWEEN 3 AND 14";
-  const withTrSql = `SELECT e.id FROM entries e
-       WHERE e.id >= ? AND ${commonPos}
-         AND EXISTS (SELECT 1 FROM translations t WHERE t.entry_id = e.id)
-       ORDER BY e.id LIMIT 1`;
-  const withTrWrappedSql = `SELECT e.id FROM entries e
-       WHERE ${commonPos}
-         AND EXISTS (SELECT 1 FROM translations t WHERE t.entry_id = e.id)
-       ORDER BY e.id LIMIT 1`;
-
-  let id: number | null = null;
-  for (const [sql, param] of [
-    [withTrSql, start],
-    [withTrWrappedSql, null],
-  ] as const) {
-    const row = (param === null ? db.prepare(sql).get() : db.prepare(sql).get(param)) as any;
-    if (row) {
-      id = Number(row.id);
-      break;
-    }
-  }
-  if (id === null) {
-    const any = db.prepare("SELECT id FROM entries WHERE id >= ? ORDER BY id LIMIT 1").get(start) as any;
-    const fallback = any ?? (db.prepare("SELECT id FROM entries ORDER BY id LIMIT 1").get() as any);
-    id = fallback ? Number(fallback.id) : null;
-  }
+  const any = db.prepare("SELECT id FROM entries WHERE id >= ? ORDER BY id LIMIT 1").get(start) as any;
+  const fallback = any ?? (db.prepare("SELECT id FROM entries ORDER BY id LIMIT 1").get() as any);
+  const id = fallback ? Number(fallback.id) : null;
   if (id === null) return null;
   return loadEntries(db, [id])[0] ?? null;
 }

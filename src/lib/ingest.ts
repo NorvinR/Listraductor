@@ -148,7 +148,7 @@ export function parseSpanishTranslations(
 export function parseRecord(rec: unknown): ParsedEntry | null {
   if (!rec || typeof rec !== "object") return null;
   const r = rec as Raw;
-  if (r.lang_code && r.lang_code !== "en") return null;
+  if (r.lang_code !== "en") return null;
   if (typeof r.word !== "string" || !r.word.trim()) return null;
   const lemma = r.word.trim();
   const lemmaNorm = normalize(lemma);

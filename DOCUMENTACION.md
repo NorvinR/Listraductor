@@ -16,7 +16,7 @@ Diccionario web local de **inglés → definiciones en inglés + traducción al 
 8. [API HTTP](#8-api-http)
 9. [Desarrollo y pruebas](#9-desarrollo-y-pruebas)
 10. [Integración con LisTranslator](#10-integración-con-listranslator)
-11. [Licencia y atribución](#11-licencia-y-atribución)
+11. [Copyright, créditos y licencia](#11-copyright-créditos-y-licencia)
 12. [Solución de problemas](#12-solución-de-problemas)
 
 ---
@@ -99,7 +99,7 @@ Dos scripts equivalentes en la raíz del proyecto dejan **todo al día** (requis
 | Flag | Efecto |
 |---|---|
 | *(ninguno)* | Flujo completo: dependencias + BD + build + servidor de producción. |
-| `--sample` | No descarga los 3,4 GB: baja solo 120 MB a `data/raw/sample.jsonl` y crea una BD de ~4.000 entradas. Ideal para probar. |
+| `--sample` | No descarga los 3,4 GB: baja solo 120 MB a `data/raw/sample.jsonl` y crea una BD de ~1.500 entradas. Ideal para probar. |
 | `--dev` | Arranca el servidor de desarrollo de Astro (recarga en caliente) en lugar de producción. |
 | `--no-start` | Deja dependencias, BD y build listos, pero no arranca el servidor. |
 | `--rebuild-db` | Borra y reconstruye `data/dict.db` aunque ya exista. |
@@ -223,6 +223,7 @@ listraductor/
 ├─ tsconfig.json
 ├─ .nvmrc                    versión de Node recomendada (24)
 ├─ run.cmd / run.sh          lanzadores todo-en-uno (Windows / Linux)
+├─ LICENSE                   copyright del código y licencias de terceros
 ├─ README.md                 resumen en inglés
 ├─ DOCUMENTACION.md          este documento
 ├─ public/
@@ -375,7 +376,9 @@ Para los ids encontrados se cargan en bloque sentencias, ejemplos, pronunciacion
 - Una búsqueda sin resultados es una respuesta válida (`strategy: "none"`), no un error.
 - Entrada vacía o solo puntuación → `none`; entrada muy larga se procesa con normalidad (los tokens FTS van entrecomillados).
 - Tiempos medidos en local (incluye carga completa de entradas): exactas ~80–200 ms, `fulltext` ~115–170 ms, fuzzy ~120 ms (`zzzz` ~7 ms), sugerencias ~1–10 ms, `/api/random` ~10–70 ms.
-- `randomEntry` elige una entrada al azar con traducción al español, de categoría común (noun/verb/adjective/adverb) y lema de 3 a 14 caracteres; si no hay, recurre a cualquier entrada.
+- `randomEntry` elige de forma uniforme una entrada al azar con traducción al español, de categoría común (noun/verb/adjective/adverb) y lema de 3 a 14 caracteres. La lista de candidatos se cachea en memoria por conexión abierta (se invalida al reabrir la BD); si no hay candidatos, recurre a cualquier entrada.
+- `getDb()` comprueba ruta, fecha de modificación y tamaño del archivo de BD: si la BD se reconstruye o cambia mientras el servidor sigue en marcha, la conexión se cierra y se reabre automáticamente.
+- La ingesta exige `lang_code === "en"`; los registros sin `lang_code` también se descartan.
 
 ---
 
@@ -516,7 +519,7 @@ Devuelve `{ entry }` con la misma forma que las entradas de `/api/search`. `404 
 
 - `tests/normalize.test.ts`: minúsculas, apóstrofos, puntuación, diacríticos, espacios, `ftsQuery`, `escapeHtml`.
 - `tests/search.test.ts`: construye una BD temporal desde `tests/fixtures/records.json` y verifica ingesta (filtro de idioma, POS, traducciones), coincidencia exacta y orden de categorías, formas flexivas, prefijos, fuzzy, full-text y fragmentos, truncado, homógrafos con distinta pronunciación, asociación de traducciones por acepción (tanto `senses[].translations` como `translations` de nivel superior), `suggest`, entrada tipo SQL, `randomEntry` y distancia de edición.
-- Resultado actual: **25 pruebas, 25 correctas**.
+- Resultado actual: **27 pruebas, 27 correctas**.
 
 ### 9.3 Cómo extender
 
@@ -543,11 +546,13 @@ Recomendaciones:
 
 ---
 
-## 11. Licencia y atribución
+## 11. Copyright, créditos y licencia
 
-- Los datos provienen de **Wiktionary** (© colaboradores de Wiktionary), extraídos con Wiktextract/Kaikki, y se distribuyen bajo **CC BY-SA 4.0** (<https://creativecommons.org/licenses/by-sa/4.0/>).
-- La aplicación muestra la atribución en el pie de página y enlaza cada entrada a su página de Wiktionary (`sourceUrl`).
-- Si se redistribuye la base de datos (`dict.db`) o una versión modificada, debe mantenerse bajo CC BY-SA 4.0.
+- **Idea original, concepto y diseño del producto:** © 2026 NorvinR.
+- **Código:** generado con asistencia de DeepSeek V4.1 Flash 1214 (proveedor `deepseek`, ID de modelo `deepseek-flash`); publicado bajo la [Licencia MIT](LICENSE).
+- **Datos del diccionario:** definiciones, ejemplos, pronunciaciones y traducciones provienen de Wiktionary (© colaboradores de Wiktionary, vía Wiktextract/Kaikki), bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La app muestra esta atribución en el pie de página y enlaza cada entrada a su página de Wiktionary (`sourceUrl`). Redistribuir `data/dict.db` o una versión modificada exige mantenerlo bajo CC BY-SA 4.0.
+- **Tecnologías:** Astro, Tailwind CSS y Node.js bajo sus respectivas licencias.
+- **Atribución visible:** el pie de página muestra la atribución de los datos (CC BY-SA 4.0), la idea original y diseño del producto, el crédito al modelo y la licencia MIT.
 
 ---
 

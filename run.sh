@@ -4,7 +4,7 @@
 # builds the app and starts the local server.
 #
 #   ./run.sh                 full setup + production server (http://localhost:4321)
-#   ./run.sh --sample        quick sample database (~120 MB download, ~4k entries)
+#   ./run.sh --sample        quick sample database (~120 MB download, ~1,500 entries)
 #   ./run.sh --dev           development server with hot reload
 #   ./run.sh --no-start      prepare everything but do not start the server
 #   ./run.sh --rebuild-db    rebuild data/dict.db even if it already exists
@@ -24,7 +24,7 @@ usage() {
 Usage: ./run.sh [options]
 
   (no options)     Install dependencies, build data/dict.db if missing, build the app and start it.
-  --sample         Use a small sample dataset (~120 MB download) instead of the full ~3.4 GB source.
+  --sample         Use a small sample dataset (~120 MB download, ~1,500 entries) instead of the full ~3.4 GB source.
   --dev            Start the Astro development server (hot reload) instead of the production build.
   --no-start       Prepare dependencies, database and build, but do not start the server.
   --rebuild-db     Delete and rebuild data/dict.db even if it already exists.

@@ -40,6 +40,15 @@ test("ingest skips non-English and empty records", () => {
   assert.equal(empty.c, 0);
 });
 
+test("parseRecord rejects records without lang_code (strict English filter)", () => {
+  const missing = { word: "nolanguage", pos: "noun", senses: [{ glosses: ["No language code."] }] };
+  assert.equal(parseRecord(missing), null);
+  const nonEnglish = { ...missing, lang_code: "es" };
+  assert.equal(parseRecord(nonEnglish), null);
+  const english = { ...missing, lang_code: "en" };
+  assert.ok(parseRecord(english));
+});
+
 test("parseRecord normalizes POS names and keeps only Spanish translations", () => {
   const parsed = parseRecord(records[0]);
   assert.ok(parsed);
@@ -186,6 +195,28 @@ test("randomEntry returns a complete entry", () => {
   assert.ok(e);
   assert.ok(e.lemma.length > 0);
   assert.ok(e.senses.length > 0);
+});
+
+test("randomEntry picks uniformly from translated common entries (cached pool)", () => {
+  const seen = new Set<number>();
+  for (let i = 0; i < 200; i++) {
+    const e = randomEntry(db);
+    assert.ok(e);
+    assert.ok(e.translations.length > 0, `${e.lemma} has no Spanish translation`);
+    assert.ok(["noun", "verb", "adjective", "adverb"].includes(e.pos));
+    assert.ok(e.lemma.length >= 3 && e.lemma.length <= 14);
+    seen.add(e.id);
+  }
+  assert.ok(seen.size >= 2, "randomEntry should not always return the same entry");
+
+  // The candidate pool is cached per connection: a different connection rebuilds it.
+  const other = openDb(dbPath);
+  try {
+    const e = randomEntry(other);
+    assert.ok(e && e.translations.length > 0);
+  } finally {
+    other.close();
+  }
 });
 
 test("editDistance handles substitutions, insertions and transpositions", () => {

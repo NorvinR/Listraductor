@@ -4,7 +4,7 @@ rem checks requirements, keeps dependencies up to date, builds the database if n
 rem builds the app and starts the local server.
 rem
 rem   run.cmd                 full setup + production server (http://localhost:4321)
-rem   run.cmd --sample        quick sample database (~120 MB download, ~4k entries)
+rem   run.cmd --sample        quick sample database (~120 MB download, ~1,500 entries)
 rem   run.cmd --dev           development server with hot reload
 rem   run.cmd --no-start      prepare everything but do not start the server
 rem   run.cmd --rebuild-db    rebuild data\dict.db even if it already exists
@@ -187,7 +187,7 @@ exit /b 1
 echo Usage: run.cmd [options]
 echo.
 echo   ^(no options^)     Install dependencies, build data\dict.db if missing, build the app and start it.
-echo   --sample         Use a small sample dataset ^(~120 MB download^) instead of the full ~3.4 GB source.
+echo   --sample         Use a small sample dataset ^(~120 MB download, ~1,500 entries^) instead of the full ~3.4 GB source.
 echo   --dev            Start the Astro development server ^(hot reload^) instead of the production build.
 echo   --no-start       Prepare dependencies, database and build, but do not start the server.
 echo   --rebuild-db     Delete and rebuild data\dict.db even if it already exists.

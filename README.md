@@ -35,7 +35,7 @@ Launchers check requirements, update dependencies, build the database if missing
 ```powershell
 # Windows (cmd or double-click)
 run.cmd                 # full setup + production server → http://localhost:4321
-run.cmd --sample        # quick sample database (~120 MB download, ~4k entries)
+run.cmd --sample        # quick sample database (~120 MB download, ~1,500 entries)
 run.cmd --dev           # development server (hot reload)
 run.cmd --no-start      # prepare everything, do not start
 run.cmd --rebuild-db    # force rebuilding data\dict.db
@@ -119,6 +119,9 @@ src/pages/api/{search,suggest,random}.ts ──▶ src/lib/search.ts
 
 `npm test` covers normalization, ingest filtering, exact/form/prefix/full-text/fuzzy strategies, translation attachment, homographs, truncation, SQL-ish input and edit distance.
 
-## License and attribution
+## Copyright, credits and license
 
-Dictionary content is © Wiktionary contributors, available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app shows this attribution in the footer and links every entry to its Wiktionary page. If you redistribute the database or a modified version of it, it must remain under CC BY-SA 4.0.
+- **Original idea, concept and product design:** © 2026 NorvinR.
+- **Code:** generated with assistance from DeepSeek V4.1 Flash 1214 (provider `deepseek`, model ID `deepseek-flash`); released under the [MIT License](LICENSE).
+- **Dictionary content:** © Wiktionary contributors, available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app shows this attribution in the footer and links every entry to its Wiktionary page. If you redistribute the database or a modified version of it, it must remain under CC BY-SA 4.0.
+- **Stack:** Astro, Tailwind CSS and Node.js under their respective licenses.

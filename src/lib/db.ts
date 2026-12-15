@@ -5,6 +5,16 @@ import { DatabaseSync } from "node:sqlite";
 
 let cached: DatabaseSync | null = null;
 let cachedPath: string | null = null;
+let cachedStamp: string | null = null;
+
+function fileStamp(dbPath: string): string | null {
+  try {
+    const st = fs.statSync(dbPath);
+    return `${dbPath}|${st.mtimeMs}|${st.size}`;
+  } catch {
+    return null;
+  }
+}
 
 export function resolveDbPath(): string {
   if (process.env.LISTRADUCTOR_DB) return path.resolve(process.env.LISTRADUCTOR_DB);
@@ -52,15 +62,20 @@ export function dbStatus(): { ok: boolean; path: string; message?: string } {
 
 /** Lazy shared read-only connection (throws if the DB is missing). */
 export function getDb(): DatabaseSync {
-  if (cached) return cached;
   const dbPath = resolveDbPath();
-  if (!fs.existsSync(dbPath)) {
+  const stamp = fileStamp(dbPath);
+  if (stamp === null) {
+    closeDb();
     throw new Error(
       `Dictionary database not found at ${dbPath}. Run "npm run download" and "npm run build:db".`,
     );
   }
+  // Reopen when the file was replaced or rebuilt (path, mtime or size changed).
+  if (cached && (cachedPath !== dbPath || cachedStamp !== stamp)) closeDb();
+  if (cached) return cached;
   cached = openDb(dbPath);
   cachedPath = dbPath;
+  cachedStamp = stamp;
   return cached;
 }
 
@@ -75,6 +90,7 @@ export function closeDb(): void {
   }
   cached = null;
   cachedPath = null;
+  cachedStamp = null;
 }
 
 export function currentDbPath(): string | null {
