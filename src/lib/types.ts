@@ -28,6 +28,8 @@ export interface Form {
 export interface Translation {
   word: string;
   senseLabel: string | null;
+  /** 1-based sense number within the entry when the translation comes from senses[].translations. */
+  senseNo: number | null;
   tags: string[];
 }
 

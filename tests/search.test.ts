@@ -33,7 +33,7 @@ after(() => {
 
 test("ingest skips non-English and empty records", () => {
   const count = (db.prepare("SELECT COUNT(*) AS c FROM entries").get() as any).c;
-  assert.equal(count, 7); // 2 run + receive + 2 lead + dictionary + set
+  assert.equal(count, 8); // 2 run + receive + car + 2 lead + dictionary + set
   const casa = db.prepare("SELECT COUNT(*) AS c FROM entries WHERE lemma = 'casa'").get() as any;
   assert.equal(casa.c, 0);
   const empty = db.prepare("SELECT COUNT(*) AS c FROM entries WHERE lemma = 'empty-entry'").get() as any;
@@ -75,6 +75,27 @@ test("translations attach to the sense whose gloss matches the translation label
   const verb = r.entries.find((e) => e.pos === "verb")!;
   assert.deepEqual(verb.senses[0]!.translations, ["correr"]);
   assert.deepEqual(verb.senses[1]!.translations, ["ejecutar"]);
+});
+
+test("per-sense Spanish translations (senses[].translations) attach to their sense and aggregate in the header", () => {
+  const r = search(db, "car");
+  assert.equal(r.strategy, "exact");
+  const car = r.entries[0]!;
+  assert.deepEqual(car.translations, ["coche", "auto", "vagón"]);
+  assert.deepEqual(car.senses[0]!.translations, ["coche", "auto"]);
+  assert.deepEqual(car.senses[1]!.translations, ["vagón"]);
+  assert.ok(!car.translations.includes("voiture")); // non-Spanish translations are ignored
+
+  const parsed = parseRecord(records.find((x: any) => x.word === "car"));
+  assert.ok(parsed);
+  assert.deepEqual(
+    parsed.translations.map((t) => [t.word, t.senseNo]),
+    [
+      ["coche", 1],
+      ["auto", 1],
+      ["vagón", 2],
+    ],
+  );
 });
 
 test("case, whitespace and punctuation are normalized", () => {
@@ -157,7 +178,7 @@ test("SQL-ish input is treated as literal text and the DB stays intact", () => {
   const r = search(db, "'; DROP TABLE entries;--");
   assert.equal(r.strategy, "none");
   const count = (db.prepare("SELECT COUNT(*) AS c FROM entries").get() as any).c;
-  assert.equal(count, 7);
+  assert.equal(count, 8);
 });
 
 test("randomEntry returns a complete entry", () => {

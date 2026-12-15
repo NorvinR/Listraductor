@@ -23,7 +23,7 @@ Data comes from [Wiktionary](https://en.wiktionary.org/) through [Wiktextract/Ka
 | **npm** | Ships with Node.js (tested with 11.x). |
 | **OS** | Windows 10/11 x64 or Linux x64. |
 | **Free port** | `4321` by default (override with `PORT`). |
-| **Disk** | ~600 MB with `data/dict.db` included; ~5 GB free to build from scratch (3.4 GB JSONL + 843 MB DB + temp files). |
+| **Disk** | ~600 MB with `data/dict.db` included; ~5 GB free to build from scratch (3.4 GB JSONL + 814 MB DB + temp files). |
 | **RAM** | ~1 GB recommended. |
 | **Network** | First run only (data download if the DB is missing, `npm install`) and for pronunciation audio. Everything else works offline. |
 | **Time** | From scratch: download 2–10 min + DB build ~4 min + build ~15 s. Later starts: seconds. |
@@ -65,7 +65,7 @@ npm run download          # full Kaikki English JSONL (~3.4 GB) → data/raw/kai
 #   npm run build:db -- --input data/raw/sample.jsonl --sample 1500
 
 # 2. Build the database (data/dict.db, atomic swap)
-npm run build:db          # full build (~1.5M entries, ~843 MB, ~4 min)
+npm run build:db          # full build (~1.5M entries, ~814 MB, ~4 min)
 
 # 3. Run
 npm run dev               # http://localhost:4321

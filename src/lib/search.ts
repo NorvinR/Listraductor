@@ -111,18 +111,21 @@ export function loadEntries(
 
   const trRows = db
     .prepare(
-      `SELECT entry_id, word, sense_label, tags FROM translations WHERE entry_id IN (${ph}) ORDER BY id`,
+      `SELECT entry_id, word, sense_label, sense_no, tags FROM translations WHERE entry_id IN (${ph}) ORDER BY id`,
     )
     .all(...ids) as any[];
 
-  // Per-sense translations: Wiktionary translations carry a "sense" label that matches a gloss.
+  // Legacy entry-level translations carry a "sense" label that may match a gloss;
+  // current ones are linked directly to a sense through sense_no.
   const senseByEntryAndGloss = new Map<string, Sense[]>();
+  const senseByEntryAndNo = new Map<string, Sense>();
   for (const entry of entryById.values()) {
     for (const sense of entry.senses) {
       const key = `${entry.id}|${normalizeGloss(sense.gloss)}`;
       const list = senseByEntryAndGloss.get(key) ?? [];
       list.push(sense);
       senseByEntryAndGloss.set(key, list);
+      senseByEntryAndNo.set(`${entry.id}|${sense.no}`, sense);
     }
   }
 
@@ -132,6 +135,15 @@ export function loadEntries(
     const word = String(r.word).trim();
     if (!word) continue;
     if (!entry.translations.includes(word)) entry.translations.push(word);
+
+    // Current layout: translations live inside senses[].translations → linked by sense_no.
+    if (r.sense_no !== null && r.sense_no !== undefined) {
+      const sense = senseByEntryAndNo.get(`${r.entry_id}|${r.sense_no}`);
+      if (sense && !sense.translations.includes(word)) sense.translations.push(word);
+      continue;
+    }
+
+    // Legacy entry-level translations: try to match a sense by its gloss label.
     if (typeof r.sense_label === "string" && r.sense_label.trim()) {
       const matches = senseByEntryAndGloss.get(`${r.entry_id}|${normalizeGloss(r.sense_label)}`);
       if (matches) {
@@ -146,9 +158,13 @@ export function loadEntries(
 }
 
 function queryExactIds(db: DatabaseSync, norm: string, limit: number): number[] {
+  // Entries with at least one Spanish translation come first, then by POS rank (noun, proper noun, verb…).
   const rows = db
     .prepare(
-      `SELECT id FROM entries WHERE lemma_norm = ? ORDER BY ${posRankSql()}, id LIMIT ?`,
+      `SELECT id FROM entries
+       WHERE lemma_norm = ?
+       ORDER BY (NOT EXISTS (SELECT 1 FROM translations t WHERE t.entry_id = entries.id)), ${posRankSql()}, id
+       LIMIT ?`,
     )
     .all(norm, limit) as any[];
   return rows.map((r) => r.id);

@@ -80,7 +80,7 @@ const audioList = [...audioMap.values()].slice(0, 4);
     }
 
     {
-      entry.translations.length > 0 && (
+      entry.translations.length > 0 ? (
         <div class="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3">
           <span class="text-[11px] font-bold uppercase tracking-wider text-navy/70 dark:text-gold-soft/80">
             Spanish
@@ -89,6 +89,10 @@ const audioList = [...audioMap.values()].slice(0, 4);
             {entry.translations.join(", ")}
           </span>
         </div>
+      ) : (
+        <p class="mt-4 text-xs italic text-slate-400 dark:text-slate-500">
+          No Spanish translation in Wiktionary for this entry.
+        </p>
       )
     }
 

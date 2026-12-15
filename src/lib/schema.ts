@@ -44,6 +44,7 @@ CREATE TABLE translations (
   entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
   word TEXT NOT NULL,
   sense_label TEXT,
+  sense_no INTEGER,
   tags TEXT NOT NULL DEFAULT '[]'
 );
 

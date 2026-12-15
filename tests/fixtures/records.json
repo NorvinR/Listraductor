@@ -71,6 +71,31 @@
     ]
   },
   {
+    "word": "car",
+    "lang": "English",
+    "lang_code": "en",
+    "pos": "noun",
+    "forms": [{ "form": "cars", "tags": ["plural"] }],
+    "sounds": [{ "ipa": "/kɑː/", "tags": ["UK"] }],
+    "senses": [
+      {
+        "glosses": ["A road vehicle."],
+        "examples": [{ "text": "She bought a new car." }],
+        "translations": [
+          { "lang": "Spanish", "code": "es", "lang_code": "es", "word": "coche", "sense": "road vehicle", "tags": ["masculine"] },
+          { "lang": "Spanish", "code": "es", "word": "auto", "sense": "road vehicle" },
+          { "lang": "French", "code": "fr", "lang_code": "fr", "word": "voiture", "sense": "road vehicle" }
+        ]
+      },
+      {
+        "glosses": ["A railway carriage."],
+        "translations": [
+          { "lang": "Spanish", "code": "es", "lang_code": "es", "word": "vagón", "sense": "railway carriage" }
+        ]
+      }
+    ]
+  },
+  {
     "word": "lead",
     "lang": "English",
     "lang_code": "en",

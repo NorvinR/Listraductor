@@ -30,7 +30,7 @@ Listraductor busca **palabras en inglés** y muestra:
 - Formas flexivas (*running*, *dictionaries*…): **en inglés**.
 - La **traducción al español** de la palabra/acepción: lo único en español del contenido.
 
-La interfaz está íntegramente en inglés. No se buscan palabras en español ni se muestran definiciones en español.
+La interfaz está íntegramente en inglés. No se buscan palabras en español ni se muestran definiciones en español. Las traducciones proceden de las tablas de traducciones de Wiktionary: el vocabulario común suele tenerlas, pero alguna entrada rara puede no tener ninguna (en ese caso la tarjeta lo indica).
 
 | Aspecto | Valor |
 |---|---|
@@ -39,7 +39,7 @@ La interfaz está íntegramente en inglés. No se buscan palabras en español ni
 | Tipo | Aplicación web local (SSR) servida por Node.js |
 | Stack | Node 24 + TypeScript, Astro 7 (`@astrojs/node`, modo standalone), Tailwind CSS v4, SQLite + FTS5 vía `node:sqlite` |
 | Fuente de datos | Wiktionary (edición inglesa) mediante Wiktextract/Kaikki |
-| Tamaño de la BD completa | ~843 MB · 1.497.309 entradas · 1.793.119 acepciones |
+| Tamaño de la BD completa | ~814 MB · 1.497.309 entradas · 1.793.119 acepciones · 68.700 entradas con traducción al español |
 | Licencia de los datos | CC BY-SA 4.0 |
 | Favicon | Flor de lis dorada (`#E0B84C`) sobre azul marino (`#1D2A57`) |
 
@@ -55,7 +55,7 @@ La interfaz está íntegramente en inglés. No se buscan palabras en español ni
 | **npm** | Incluido con Node.js (probado con npm 11.12). |
 | **Sistema operativo** | Windows 10/11 (x64) o Linux (x64). |
 | **Puerto libre** | `4321` por defecto (configurable con la variable `PORT`). |
-| **Disco** | ~600 MB si ya se incluye `data/dict.db` (proyecto + `node_modules` ≈ 250 MB, BD ≈ 843 MB). |
+| **Disco** | ~600 MB si ya se incluye `data/dict.db` (proyecto + `node_modules` ≈ 250 MB, BD ≈ 814 MB). |
 | **RAM** | ~1 GB recomendado (la ingesta usa una caché SQLite de ~200 MB). |
 | **Red** | Solo la primera vez: descarga de datos (~3,4 GB) si la BD no existe y `npm install`. El audio de pronunciación requiere internet cada vez que se pulsa; el resto funciona offline. |
 | **Tiempo** | Primera vez desde cero: descarga 2–10 min + construcción de BD ~4 min + build ~15 s. Arranques posteriores: segundos. |
@@ -259,7 +259,7 @@ listraductor/
 │  └─ fixtures/records.json  registros de ejemplo (run, receive, lead, dictionary…)
 ├─ data/                     ignorado por git
 │  ├─ raw/                   kaikki-en.jsonl (3,4 GB) / sample.jsonl
-│  ├─ dict.db                BD principal (~843 MB)
+│  ├─ dict.db                BD principal (~814 MB)
 │  └─ sample.db              BD de muestra (opcional)
 └─ dist/                     build de Astro (generado)
 ```
@@ -288,7 +288,9 @@ listraductor/
 - **Acepciones:** definición = glosas unidas; etiquetas (`tags`); hasta 3 ejemplos por acepción, recortados a 400 caracteres.
 - **Pronunciación:** IPA + acento deducido de las etiquetas (`US`, `UK`, `AU` u otra); URL de audio (`mp3_url`/`ogg_url`/…, priorizando MP3).
 - **Formas:** hasta 40 por entrada, excluyendo la igual al lema.
-- **Traducciones:** solo las de destino español (`code`/`lang_code` = `es` o `lang` = `Spanish`), hasta 120 por entrada; se guarda palabra, etiqueta de acepción (`sense`) y etiquetas gramaticales.
+- **Traducciones:** solo las de destino español (`code`/`lang_code` = `es` o `lang` = `Spanish`), hasta 120 por entrada; se guarda palabra, etiqueta de acepción (`sense`), número de acepción (`sense_no` cuando procede) y etiquetas gramaticales. Se leen de los dos sitios donde Kaikki las coloca:
+  - `senses[].translations` (formato actual de la mayoría de las entradas, p. ej. *dog* → `perro`, *car* → `coche`, *eat* → `comer`): se asocian directamente a esa acepción mediante `sense_no`.
+  - `translations` de nivel superior (formato heredado de algunas entradas, p. ej. *dictionary*): quedan con `sense_no = NULL` y su etiqueta `sense`; se asocian a la acepción cuya definición coincide con esa etiqueta.
 - **Texto de búsqueda:** lema + todas las definiciones, para el índice FTS5.
 
 ### 6.3 Esquema SQLite
@@ -300,7 +302,7 @@ listraductor/
 | `examples` | `id`, `sense_id`, `text` | En inglés |
 | `pronunciations` | `id`, `entry_id`, `ipa`, `accent`, `audio_url` | Puede haber filas solo con audio |
 | `forms` | `id`, `entry_id`, `form`, `form_norm`, `tags` | Índice por `form_norm` |
-| `translations` | `id`, `entry_id`, `word`, `sense_label`, `tags` | Solo español |
+| `translations` | `id`, `entry_id`, `word`, `sense_label`, `sense_no`, `tags` | Solo español; `sense_no` enlaza con `senses.sense_no` cuando la traducción viene de la acepción |
 | `lemmas` | `lemma_norm` (PK), `lemma` | `WITHOUT ROWID`; una fila por lema distinto |
 | `entries_fts` | `lemma`, `glosses` | FTS5, `unicode61 remove_diacritics 2`; `rowid` = `entries.id` |
 
@@ -326,8 +328,14 @@ node scripts/build-db.ts --input archivo.jsonl --output data/otra.db
 | Acepciones | 1.793.119 |
 | Líneas leídas | 1.499.161 |
 | Descartadas (no inglés o vacías) | 1.852 |
-| Tamaño de `data/dict.db` | 843 MB |
-| Tiempo de construcción | 253,6 s |
+| Entradas con al menos una traducción al español | 68.700 |
+| Lemas distintos con traducción al español | 62.549 |
+| Filas de traducción | 147.127 (136.616 por acepción + 10.511 de nivel superior) |
+| Acepciones con traducción al español | 80.512 |
+| Tamaño de `data/dict.db` | 814 MB |
+| Tiempo de construcción | ~4 min |
+
+> Antes de leer `senses[].translations` solo 5.101 entradas tenían traducción al español; tras el cambio la cobertura pasó a 68.700 entradas (×13,5) y 62.549 lemas distintos.
 
 ---
 
@@ -347,7 +355,7 @@ Implementada en `src/lib/normalize.ts` y `src/lib/search.ts`.
 
 | Orden | Estrategia (`strategy`) | Consulta | Se detiene si… |
 |---|---|---|---|
-| 1 | `exact` | `entries.lemma_norm = ?`, orden por categoría (noun, proper noun, verb, adjective, adverb…) | Hay entradas |
+| 1 | `exact` | `entries.lemma_norm = ?`; primero las entradas con al menos una traducción al español, luego por categoría (noun, proper noun, verb, adjective, adverb…) | Hay entradas |
 | 2 | `form` | `forms.form_norm = ?` unido a `entries`, orden por longitud del lema | Hay formas |
 | 3 | `prefix` | `lemmas.lemma_norm` en rango `[prefijo, prefijo + \uFFFF)`, orden por longitud y alfabético | Hay sugerencias (máx. 10) |
 | 4 | `fulltext` | `entries_fts MATCH ?`, orden `bm25(entries_fts, 10.0, 1.0)` (lema pesa ×10) | Hay resultados |
@@ -360,7 +368,7 @@ Implementada en `src/lib/normalize.ts` y `src/lib/search.ts`.
 
 ### 7.3 Carga de una entrada (`loadEntries`)
 
-Para los ids encontrados se cargan en bloque sentencias, ejemplos, pronunciaciones, formas y traducciones. Las traducciones cuya etiqueta `sense_label` coincide con una definición (comparación normalizada sin puntuación final) se asocian también a esa acepción; todas se muestran además agregadas en la línea «Spanish».
+Para los ids encontrados se cargan en bloque sentencias, ejemplos, pronunciaciones, formas y traducciones. Cada traducción se adjunta a su acepción: si tiene `sense_no`, directamente a la acepción con ese número; si es de nivel superior (`sense_no` nulo), a la acepción cuya definición coincide con `sense_label` (comparación normalizada sin puntuación final). Todas se muestran además agregadas y sin duplicados en la línea «Spanish» de la cabecera. Si una entrada no tiene ninguna traducción al español en Wiktionary, la tarjeta muestra la nota «No Spanish translation in Wiktionary for this entry.».
 
 ### 7.4 Contrato y rendimiento observado (BD completa)
 
@@ -507,8 +515,8 @@ Devuelve `{ entry }` con la misma forma que las entradas de `/api/search`. `404 
 ### 9.2 Pruebas
 
 - `tests/normalize.test.ts`: minúsculas, apóstrofos, puntuación, diacríticos, espacios, `ftsQuery`, `escapeHtml`.
-- `tests/search.test.ts`: construye una BD temporal desde `tests/fixtures/records.json` y verifica ingesta (filtro de idioma, POS, traducciones), coincidencia exacta y orden de categorías, formas flexivas, prefijos, fuzzy, full-text y fragmentos, truncado, homógrafos con distinta pronunciación, asociación de traducciones por acepción, `suggest`, entrada tipo SQL, `randomEntry` y distancia de edición.
-- Resultado actual: **24 pruebas, 24 correctas**.
+- `tests/search.test.ts`: construye una BD temporal desde `tests/fixtures/records.json` y verifica ingesta (filtro de idioma, POS, traducciones), coincidencia exacta y orden de categorías, formas flexivas, prefijos, fuzzy, full-text y fragmentos, truncado, homógrafos con distinta pronunciación, asociación de traducciones por acepción (tanto `senses[].translations` como `translations` de nivel superior), `suggest`, entrada tipo SQL, `randomEntry` y distancia de edición.
+- Resultado actual: **25 pruebas, 25 correctas**.
 
 ### 9.3 Cómo extender
 
@@ -554,6 +562,6 @@ Recomendaciones:
 | La construcción de la BD falla por espacio | Liberar disco (~2 GB libres además del JSONL) y reintentar `npm run build:db`. El archivo temporal `dict.db.tmp` se descarta al reiniciar. |
 | El botón de audio no suena | El audio se sirve desde `upload.wikimedia.org`; requiere internet y que el cortafuegos/red permita el acceso. |
 | Una palabra «mal escrita» da coincidencia exacta | Wiktionary registra errores ortográficos como entradas propias; es comportamiento esperado de los datos. |
-| Las traducciones al español aparecen vacías en algunas palabras | Wiktionary no tiene traducción al español para esa entrada; no se inventan traducciones. |
+| Las traducciones al español aparecen vacías en algunas palabras | Wiktionary no tiene traducción al español para esa entrada; no se inventan traducciones. La ingesta lee tanto `senses[].translations` como `translations` de nivel superior, así que el vocabulario común sí las muestra. Si añadiste traducciones al código, recuerda reconstruir la BD (`--rebuild-db`). |
 | Windows muestra caracteres raros en la consola | Ocurre con algunos caracteres Unicode en la barra de progreso; no afecta al resultado. Usar Windows Terminal si molesta. |
 | Quiero usar la BD de muestra sin sobrescribir la completa | `LISTRADUCTOR_DB=data/sample.db` (PowerShell: `$env:LISTRADUCTOR_DB = ".\data\sample.db"`). |

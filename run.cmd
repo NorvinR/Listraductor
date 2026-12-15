@@ -104,7 +104,7 @@ if not exist "data\raw\kaikki-en.jsonl" if not exist "data\raw\raw-wiktextract-d
     goto :fail
   )
 )
-call :say Building dictionary database ^(~4 min, ~840 MB^)...
+call :say Building dictionary database ^(~4 min, ~815 MB^)...
 call node scripts\build-db.ts
 if errorlevel 1 (
   set "ERR=Database build failed."

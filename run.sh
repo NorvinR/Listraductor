@@ -106,7 +106,7 @@ else
       say "Downloading dictionary source (~3.4 GB). This only happens once; the download is resumable."
       node scripts/download.ts || fail "Download failed. Run this script again to resume."
     fi
-    say "Building dictionary database (~4 min, ~840 MB)..."
+    say "Building dictionary database (~4 min, ~815 MB)..."
     node scripts/build-db.ts || fail "Database build failed."
   fi
 fi

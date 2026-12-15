@@ -115,10 +115,19 @@ function parseForms(forms: unknown, lemmaNorm: string): ParsedEntry["forms"] {
   return out;
 }
 
-function parseTranslations(translations: unknown): ParsedEntry["translations"] {
-  if (!Array.isArray(translations)) return [];
+/**
+ * Extract Spanish translations from a list of Wiktionary translation objects.
+ * `senseNo` is the 1-based sense number when the list belongs to a sense, or null for entry-level lists.
+ * Returns at most `budget` items.
+ */
+export function parseSpanishTranslations(
+  translations: unknown,
+  senseNo: number | null,
+  budget = MAX_TRANSLATIONS,
+  seen: Set<string> = new Set(),
+): ParsedEntry["translations"] {
+  if (!Array.isArray(translations) || budget <= 0) return [];
   const out: ParsedEntry["translations"] = [];
-  const seen = new Set<string>();
   for (const t of translations as Raw[]) {
     if (!t || typeof t !== "object") continue;
     const isSpanish = t.code === "es" || t.lang_code === "es" || t.lang === "Spanish";
@@ -126,11 +135,11 @@ function parseTranslations(translations: unknown): ParsedEntry["translations"] {
     const word = typeof t.word === "string" ? t.word.trim() : "";
     if (!word) continue;
     const senseLabel = typeof t.sense === "string" && t.sense.trim() ? t.sense.trim() : null;
-    const key = `${word}|${senseLabel ?? ""}`;
+    const key = `${word}|${senseLabel ?? ""}|${senseNo ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ word, senseLabel, tags: asStringArray(t.tags) });
-    if (out.length >= MAX_TRANSLATIONS) break;
+    out.push({ word, senseLabel, senseNo, tags: asStringArray(t.tags) });
+    if (out.length >= budget) break;
   }
   return out;
 }
@@ -147,6 +156,14 @@ export function parseRecord(rec: unknown): ParsedEntry | null {
   const pos = normalizePos(r.pos);
 
   const senses: ParsedEntry["senses"] = [];
+  const translations: ParsedEntry["translations"] = [];
+  const seenTranslations = new Set<string>();
+
+  // Entry-level translations: used by some records (older layout, e.g. "dictionary").
+  translations.push(
+    ...parseSpanishTranslations(r.translations, null, MAX_TRANSLATIONS, seenTranslations),
+  );
+
   for (const s of Array.isArray(r.senses) ? (r.senses as Raw[]) : []) {
     if (!s || typeof s !== "object") continue;
     const gloss = asStringArray(s.glosses).join(" ").trim();
@@ -160,6 +177,16 @@ export function parseRecord(rec: unknown): ParsedEntry | null {
       if (examples.length >= MAX_EXAMPLES_PER_SENSE) break;
     }
     senses.push({ gloss, tags: asStringArray(s.tags), examples });
+
+    // Current layout: translations live inside each sense (senses[].translations).
+    // senseNo is the 1-based index among kept senses, matching senses.sense_no.
+    const senseNo = senses.length;
+    const remaining = MAX_TRANSLATIONS - translations.length;
+    if (remaining > 0) {
+      translations.push(
+        ...parseSpanishTranslations(s.translations, senseNo, remaining, seenTranslations),
+      );
+    }
   }
   if (senses.length === 0) return null;
 
@@ -171,7 +198,7 @@ export function parseRecord(rec: unknown): ParsedEntry | null {
     senses,
     pronunciations: parseSounds(r.sounds),
     forms: parseForms(r.forms, lemmaNorm),
-    translations: parseTranslations(r.translations),
+    translations,
     searchText: senses.map((s) => s.gloss).join(" "),
   };
 }
@@ -194,7 +221,7 @@ export function prepareInserts(db: DatabaseSync): InsertStatements {
   const pron = db.prepare("INSERT INTO pronunciations (entry_id, ipa, accent, audio_url) VALUES (?, ?, ?, ?)");
   const form = db.prepare("INSERT INTO forms (entry_id, form, form_norm, tags) VALUES (?, ?, ?, ?)");
   const translation = db.prepare(
-    "INSERT INTO translations (entry_id, word, sense_label, tags) VALUES (?, ?, ?, ?)",
+    "INSERT INTO translations (entry_id, word, sense_label, sense_no, tags) VALUES (?, ?, ?, ?, ?)",
   );
   const fts = db.prepare("INSERT INTO entries_fts (rowid, lemma, glosses) VALUES (?, ?, ?)");
 
@@ -219,7 +246,7 @@ export function prepareInserts(db: DatabaseSync): InsertStatements {
       for (const p of e.pronunciations) pron.run(entryId, p.ipa, p.accent, p.audioUrl);
       for (const f of e.forms) form.run(entryId, f.form, f.formNorm, JSON.stringify(f.tags));
       for (const t of e.translations) {
-        translation.run(entryId, t.word, t.senseLabel, JSON.stringify(t.tags));
+        translation.run(entryId, t.word, t.senseLabel, t.senseNo, JSON.stringify(t.tags));
       }
       fts.run(entryId, e.lemma, e.searchText);
       return { senses: senseCount };
